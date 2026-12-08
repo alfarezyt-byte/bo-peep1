@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Untuk Kamu, Semestaku ❤️</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display (Serif Romantis) & Plus Jakarta Sans (Clean Sans-Serif) -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --maroon-dark: #4a0404;
+            --maroon-mid: #800020;
+            --maroon-deep: #2c0208;
+            --rose-gold: #f4c2c2;
+            --gold-accent: #d4af37;
+            --warm-white: #fff8f6;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top right, #800020 0%, #4a0404 50%, #2c0208 100%);
+            color: var(--warm-white);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .font-serif-romantic {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Efek Kaca Transparan (Glassmorphism) Merah Marun */
+        .maroon-glass {
+            background: rgba(44, 2, 8, 0.74);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(244, 194, 194, 0.25);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+        }
+
+        .maroon-card-inner {
+            background: rgba(74, 4, 4, 0.65);
+            border: 1px solid rgba(244, 194, 194, 0.2);
+        }
+
+        /* Animasi Partikel Hati & Kelopak Mawar Lembut di Latar Belakang */
+        .floating-petal {
+            position: fixed;
+            bottom: -10vh;
+            color: rgba(244, 194, 194, 0.28);
+            pointer-events: none;
+            z-index: 0;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(0.8);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.65;
+            }
+            85% {
+                opacity: 0.45;
+            }
+            100% {
+                transform: translateY(-115vh) rotate(360deg) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* Animasi Transisi Antar Jendela */
+        @keyframes windowFadeIn {
+            from { opacity: 0; transform: translateY(14px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-window {
+            animation: windowFadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Animasi Getar saat Password Salah */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Animasi Berputar untuk Ikon Musik */
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+            animation: spinSlow 6s linear infinite;
+        }
+
+        /* Sembunyikan Scrollbar Navigasi Tab di Layar Kecil */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Efek Polaroid Foto Elegan */
+        .polaroid-frame {
+            background: #fff8f6;
+            color: #4a0404;
+            padding: 10px 10px 16px 10px;
+            border-radius: 16px;
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .polaroid-frame:hover {
+            transform: translateY(-5px) rotate(1deg);
+            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.5);
+        }
+    </style>
+</head>
+<body class="relative flex flex-col items-center justify-center p-4 sm:p-6 selection:bg-[#f4c2c2] selection:text-[#4a0404]">
+
+    <!-- Wadah Partikel Hati & Kelopak Mawar Melayang -->
+    <div id="petals-container" aria-hidden="true"></div>
+
+    <!-- ===================================================================== -->
+    <!-- PEMUTAR MUSIK LATAR (AUDIO PLAYER)                                    -->
+    <!-- ===================================================================== -->
+    <!-- 
+      PANDUAN GANTI LAGU DI GITHUB PAGES:
+      1. Unggah file MP3 lagu favorit kalian ke repository GitHub yang sama dengan index.html dan beri nama: lagu-kita.mp3
+      2. Atau ganti tulisan "lagu-kita.mp3" di bawah dengan nama file MP3 milikmu.
+    -->
+    <audio id="bg-music" loop preload="auto">
+        <source src="lagu-kita.mp3" type="audio/mpeg">
+        Browser kamu tidak mendukung pemutar audio.
+    </audio>
+
+    <!-- Tombol Floating Play/Pause Musik di Pojok Kanan Atas -->
+    <div id="music-control-wrapper" class="fixed top-4 right-4 z-50 hidden">
+        <button 
+            id="music-toggle-btn" 
+            onclick="toggleMusic()" 
+            class="maroon-glass flex items-center gap-2.5 px-4 py-2.5 rounded-full text-[#f4c2c2] hover:bg-[#800020]/90 border border-[#d4af37]/40 transition-all shadow-lg cursor-pointer"
+            title="Putar / Jeda Musik"
+        >
+            <span id="music-disc" class="text-lg inline-block">🎵</span>
+            <span id="music-label" class="text-xs font-medium tracking-wide">Putar Lagu</span>
+        </button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JENDELA 0: HALAMAN LOCK SCREEN (PROTEKSI PASSWORD)                    -->
+    <!-- ===================================================================== -->
+    <main id="login-screen" class="relative z-10 w-full max-w-md maroon-glass rounded-3xl p-8 sm:p-10 text-center animate-window">
+        <div class="w-20 h-20 mx-auto mb-5 rounded-full bg-gradient-to-tr from-[#800020] to-[#4a0404] border border-[#d4af37]/50 flex items-center justify-center shadow-inner">
+            <span class="text-3xl">🔐</span>
+        </div>
+
+        <p class="text-xs uppercase tracking-[0.25em] text-[#d4af37] mb-2">Private Space</p>
+        <h1 class="font-serif-romantic text-3xl sm:text-4xl font-bold text-[#f4c2c2] mb-3">
+            Ruang Cerita Kita
+        </h1>
+        <p class="text-sm text-[#fff8f6]/80 mb-7 leading-relaxed">
+            MAsukinn byyy pass nyaaa, jangan salah loh yaa!!.<br>
+            <span class="text-xs text-[#f4c2c2]/80 italic">(Petunjuk: "KITA TETAP KAN", OIYA 4 ANGKA AJAA!!")</span>
+        </p>
+
+        <form onsubmit="handleUnlock(event)" class="space-y-4">
+            <div class="relative">
+                <input 
+                    type="password" 
+                    id="password-input" 
+                    placeholder="Ketik sandi di sini..." 
+                    autocomplete="off"
+                    class="w-full px-5 py-3.5 rounded-2xl bg-[#2c0208]/85 border border-[#f4c2c2]/35 text-center text-[#fff8f6] placeholder-[#f4c2c2]/45 tracking-widest text-base focus:outline-none focus:border-[#d4af37] focus:ring-2 focus:ring-[#d4af37]/25 transition-all"
+                >
+            </div>
+
+            <!-- Pesan Error Romantis -->
+            <div id="error-msg" class="hidden text-xs text-[#f4c2c2] bg-[#800020]/80 border border-[#d4af37]/40 py-2.5 px-4 rounded-xl">
+               ishh, yang bener byyy... masa lupak, humphhh, yang kemarin ituu sayangg ❤️
+            </div>
+
+            <button 
+                type="submit" 
+                class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-[#f4c2c2] via-[#f7d6d6] to-[#d4af37] hover:opacity-95 text-[#4a0404] font-semibold text-sm tracking-wide shadow-lg shadow-black/40 active:scale-[0.98] transition-all cursor-pointer"
+            >
+                Buka Cerita Kita ✨
+            </button>
+        </form>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- HALAMAN UTAMA MULTI-JENDELA (MUNCUL SETELAH PASSWORD BENAR)            -->
+    <!-- ===================================================================== -->
+    <div id="main-app" class="hidden relative z-10 w-full max-w-4xl mx-auto pt-14 sm:pt-10 pb-8">
+        
+        <!-- Header & Navigasi Multi-Jendela (4 Tab) -->
+        <header class="maroon-glass rounded-3xl p-4 sm:p-5 mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 px-1">
+                <div>
+                    <h1 class="font-serif-romantic text-2xl sm:text-3xl font-bold text-[#f4c2c2]">
+                        Untuk Kamu, Kesayanganyaa Aakuu ❤️
+                    </h1>
+                    <p class="text-xs text-[#fff8f6]/75">Setiap cerita punya makna, dan maknaku adalah kamu.</p>
+                </div>
+                <button 
+                    onclick="lockApp()" 
+                    class="self-start sm:self-auto text-xs px-3.5 py-2 rounded-xl border border-[#d4af37]/35 text-[#f4c2c2] hover:bg-[#800020]/70 transition-colors cursor-pointer"
+                >
+                    🔒 Kunci Kembali
+                </button>
+            </div>
+
+            <!-- Tombol Navigasi 3 Jendela (Bagian "Cerita Kita" telah dihapus) -->
+            <nav class="flex gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist">
+                <button 
+                    onclick="switchTab('surat')" 
+                    id="tab-surat"
+                    class="tab-btn flex-shrink-0 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-[#f4c2c2] text-[#4a0404] shadow-md"
+                >
+                    💌 Surat Cinta
+                </button>
+                <button 
+                    onclick="switchTab('galeri')" 
+                    id="tab-galeri"
+                    class="tab-btn flex-shrink-0 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium transition-all cursor-pointer maroon-card-inner text-[#f4c2c2] hover:bg-[#800020]/75"
+                >
+                    📸 Galeri Manisku
+                </button>
+                <button 
+                    onclick="switchTab('alasan')" 
+                    id="tab-alasan"
+                    class="tab-btn flex-shrink-0 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium transition-all cursor-pointer maroon-card-inner text-[#f4c2c2] hover:bg-[#800020]/75"
+                >
+                    ✨ Alasan Sayang Kamu
+                </button>
+            </nav>
+        </header>
+
+        <!-- ================================================================= -->
+        <!-- JENDELA 1: SURAT CINTA                                            -->
+        <!-- ================================================================= -->
+        <section id="window-surat" class="app-window maroon-glass rounded-3xl p-6 sm:p-10 animate-window">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+                <!-- Foto Utama Pasangan (Bingkai Polaroid Elegan) -->
+                <div class="md:col-span-5">
+                    <div class="polaroid-frame">
+                        <!-- 
+                          PANDUAN GANTI FOTO UTAMA DI GITHUB PAGES:
+                          Unggah foto berdua ke repository GitHub yang sama dengan index.html dan beri nama: foto-surat.jpg
+                          (Atau ganti src="foto-surat.jpg" di bawah dengan nama file fotomu).
+                        -->
+                        <img 
+                            src="foto-surat.jpg" 
+                            onerror="this.src='https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=800&q=80'"
+                            alt="Foto Kita Berdua" 
+                            class="w-full h-72 sm:h-80 object-cover rounded-xl"
+                        >
+                        <p class="font-serif-romantic italic text-center text-sm text-[#800020] mt-3">
+                            "Home is wherever I'm with you."
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Isi Surat Panjang -->
+                <div class="md:col-span-7 space-y-4">
+                    <span class="inline-block px-3 py-1 rounded-full text-xs bg-[#800020] text-[#f4c2c2] border border-[#d4af37]/40">
+                        Special Letter For You
+                    </span>
+                    <h2 class="font-serif-romantic text-3xl sm:text-4xl font-bold text-[#f4c2c2] leading-tight">
+                         Hai Babe, Makasih Yaa, Uda Trima aku..
+                    </h2>
+                    <div class="space-y-3.5 text-sm sm:text-base text-[#fff8f6]/90 leading-relaxed">
+                        <p>
+                             Makasih yang nayaa, makasih buat semua yang apa udaa kamu kasih buat akuu, makasih udah berusaha buat aku, sabar sama akuu.
+                        </p>
+                        <p>
+                           By,ejii sayangg bangett sama nayaa, harapan aku sii kita bisaa selalu bareng bareng yaa sampai kapanpun itu, biar kita bisa lebih banyak buat ceritaa kita berdua.
+                        </p>
+                        <p>
+                           Semoga apa yang kita harapin bisa terkabul ya byy, aamiin, hihii, I Love You byy so much, and i always do, im promise. 
+                        </p>
+                    </div>
+                    <div class="pt-4 border-t border-[#d4af37]/25 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <p class="text-xs text-[#d4af37]">Dengan sepenuh hati,</p>
+                            <p class="font-serif-romantic italic text-lg text-[#f4c2c2]">Yang Selalu Sayang Nayaa ❤️</p>
+                        </div>
+                        <button 
+                            onclick="switchTab('galeri')" 
+                            class="text-xs sm:text-sm px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#f4c2c2] to-[#d4af37] text-[#4a0404] font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+                        >
+                            Lihat Foto Kita →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- JENDELA 2: GALERI KENANGAN (GRID 4 FOTO KENANGAN)                 -->
+        <!-- ================================================================= -->
+        <section id="window-galeri" class="app-window hidden maroon-glass rounded-3xl p-6 sm:p-8">
+            <div class="text-center max-w-xl mx-auto mb-8">
+                <h2 class="font-serif-romantic text-3xl font-bold text-[#f4c2c2] mb-2">Galeri Kenangan Kita</h2>
+                <p class="text-xs sm:text-sm text-[#fff8f6]/80">
+                    Empat potret favoritku yang selalu berhasil bikin aku tersenyum setiap kali melihatnya lagi.
+                </p>
+            </div>
+
+            <!-- 
+              PANDUAN GANTI FOTO GALERI DI GITHUB PAGES:
+              Unggah 4 foto kenangan ke repository yang sama dengan index.html dengan nama:
+              foto1.jpg, foto2.jpg, foto3.jpg, dan foto4.jpg (atau ubah atribut src="..." di bawah).
+            -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                
+                <!-- Foto Kenangan 1 -->
+                <div class="polaroid-frame">
+                    <!-- Ganti src="foto1.jpg" dengan nama file foto pertama milikmu -->
+                    <img 
+                        src="foto1.jpg" 
+                        onerror="this.src='https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=800&q=80'"
+                        alt="Kenangan 1" 
+                        class="w-full h-60 object-cover rounded-xl"
+                    >
+                    <div class="mt-3 px-1">
+                        <h3 class="font-serif-romantic font-bold text-lg text-[#4a0404]">Favoritku(1)</h3>
+                        <p class="text-xs text-[#800020]/90 mt-1">Hihihihi, Lucu Kannn</p>
+                    </div>
+                </div>
+
+                <!-- Foto Kenangan 2 -->
+                <div class="polaroid-frame">
+                    <!-- Ganti src="foto2.jpg" dengan nama file foto kedua milikmu -->
+                    <img 
+                        src="foto2.jpg" 
+                        onerror="this.src='https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=800&q=80'"
+                        alt="Kenangan 2" 
+                        class="w-full h-60 object-cover rounded-xl"
+                    >
+                    <div class="mt-3 px-1">
+                        <h3 class="font-serif-romantic font-bold text-lg text-[#4a0404]">Favoriku(2)</h3>
+                        <p class="text-xs text-[#800020]/90 mt-1">TUUUU!!!, Cantikk kannnnn, HIHIHIH, Sukakkk!!</p>
+                    </div>
+                </div>
+
+                <!-- Foto Kenangan 3 -->
+                <div class="polaroid-frame">
+                    <!-- Ganti src="foto3.jpg" dengan nama file foto ketiga milikmu -->
+                    <img 
+                        src="foto3.jpg" 
+                        onerror="this.src='https://images.unsplash.com/photo-1529333166437-7750a6dd5a70?auto=format&fit=crop&w=800&q=80'"
+                        alt="Kenangan 3" 
+                        class="w-full h-60 object-cover rounded-xl"
+                    >
+                    <div class="mt-3 px-1">
+                        <h3 class="font-serif-romantic font-bold text-lg text-[#4a0404]">Favoritku(3)</h3>
+                        <p class="text-xs text-[#800020]/90 mt-1">LIATTT!!!, senyum nyaa ituu looo, hihihihihi.</p>
+                    </div>
+                </div>
+
+                <!-- Foto Kenangan 4 -->
+                <div class="polaroid-frame">
+                    <!-- Ganti src="foto4.jpg" dengan nama file foto keempat milikmu -->
+                    <img 
+                        src="foto4.jpg" 
+                        onerror="this.src='https://images.unsplash.com/photo-1518895949257-7621c3c786d7?auto=format&fit=crop&w=800&q=80'"
+                        alt="Kenangan 4" 
+                        class="w-full h-60 object-cover rounded-xl"
+                    >
+                    <div class="mt-3 px-1">
+                        <h3 class="font-serif-romantic font-bold text-lg text-[#4a0404]">Favorit(4)</h3>
+                        <p class="text-xs text-[#800020]/90 mt-1">Hihiii, I LOVE YOU BY.</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- JENDELA 3: ALASAN SAYANG KAMU (3 FOTO + 1 VIDEO SPESIAL)          -->
+        <!-- ================================================================= -->
+        <section id="window-alasan" class="app-window hidden maroon-glass rounded-3xl p-6 sm:p-8">
+            <div class="text-center max-w-xl mx-auto mb-8">
+                <h2 class="font-serif-romantic text-3xl font-bold text-[#f4c2c2] mb-2">Nay, I LOVE YOU.</h2>
+                <p class="text-xs sm:text-sm text-[#fff8f6]/80">
+                    KLik stiap kartunyaa byy, yang di bawah iniiii ✨
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                
+                <!-- Kartu Alasan #01 (Foto) -->
+                <div onclick="toggleReasonCard(this)" class="reason-card maroon-card-inner rounded-2xl p-5 cursor-pointer hover:border-[#d4af37]/60 transition-all select-none">
+                    <div class="card-front flex items-center justify-between py-6 px-2">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">🌹</span>
+                            <div>
+                                <h3 class="font-serif-romantic text-lg font-bold text-[#f4c2c2]">I Love You #01</h3>
+                                <p class="text-xs text-[#fff8f6]/65">Ketuk untuk membuka...</p>
+                            </div>
+                        </div>
+                        <span class="text-xs px-3 py-1 rounded-full bg-[#f4c2c2]/15 text-[#f4c2c2] border border-[#f4c2c2]/25">Buka</span>
+                    </div>
+                    <div class="card-back hidden space-y-3 animate-window">
+                        <!-- PANDUAN GANTI FOTO ALASAN 1: Unggah file alasan1.jpg ke GitHub atau ubah src="..." di bawah -->
+                        <img 
+                            src="alasan1.jpg" 
+                            onerror="this.src='https://images.unsplash.com/photo-1518621736915-f3b1c41bfd00?auto=format&fit=crop&w=600&q=80'"
+                            alt="Alasan 1" 
+                            class="w-full h-44 object-cover rounded-xl"
+                        >
+                        <h4 class="font-serif-romantic text-lg font-bold text-[#f4c2c2]">01. Lucuuu BYYYY</h4>
+                        <p class="text-xs text-[#fff8f6]/85 leading-relaxed">
+                            Senyum muuu, Ntah, selalu senyumm muu byyy
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Kartu Alasan #02 (Foto) -->
+                <div onclick="toggleReasonCard(this)" class="reason-card maroon-card-inner rounded-2xl p-5 cursor-pointer hover:border-[#d4af37]/60 transition-all select-none">
+                    <div class="card-front flex items-center justify-between py-6 px-2">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">✨</span>
+                            <div>
+                                <h3 class="font-serif-romantic text-lg font-bold text-[#f4c2c2]">I Love Youu #02</h3>
+                                <p class="text-xs text-[#fff8f6]/65">Ketuk untuk membuka...</p>
+                            </div>
+                        </div>
+                        <span class="text-xs px-3 py-1 rounded-full bg-[#f4c2c2]/15 text-[#f4c2c2] border border-[#f4c2c2]/25">Buka</span>
+                    </div>
+                    <div class="card-back hidden space-y-3 animate-window">
+                        <!-- PANDUAN GANTI FOTO ALASAN 2: Unggah file alasan2.jpg ke GitHub atau ubah src="..." di bawah -->
+                        <img 
+                            src="alasan2.jpg" 
+                            onerror="this.src='https://images.unsplash.com/photo-1523438885200-e635ba2c371e?auto=format&fit=crop&w=600&q=80'"
+                            alt="Alasan 2" 
+                            class="w-full h-44 object-cover rounded-xl"
+                        >
+                        <h4 class="font-serif-romantic text-lg font-bold text-[#f4c2c2]">02. SUKAKK bangetttt</h4>
+                        <p class="text-xs text-[#fff8f6]/85 leading-relaxed">
+                            ntah byyy, sukak ajaaaa.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Kartu Alasan #03 (Foto) -->
+                <div onclick="toggleReasonCard(this)" class="reason-card maroon-card-inner rounded-2xl p-5 cursor-pointer hover:border-[#d4af37]/60 transition-all select-none">
+                    <div class="card-front flex items-center justify-between py-6 px-2">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">💫</span>
+                            <div>
+                                <h3 class="font-serif-romantic text-lg font-bold text-[#f4c2c2]">I Love You #03</h3>
+                                <p class="text-xs text-[#fff8f6]/65">Ketuk untuk membuka...</p>
+                            </div>
+                        </div>
+                        <span class="text-xs px-3 py-1 rounded-full bg-[#f4c2c2]/15 text-[#f4c2c2] border border-[#f4c2c2]/25">Buka</span>
+                    </div>
+                    <div class="card-back hidden space-y-3 animate-window">
+                        <!-- PANDUAN GANTI FOTO ALASAN 3: Unggah file alasan3.jpg ke GitHub atau ubah src="..." di bawah -->
+                        <img 
+                            src="alasan3.jpg" 
+                            onerror="this.src='https://images.unsplash.com/photo-1474552226712-ac0f0961a954?auto=format&fit=crop&w=600&q=80'"
+                            alt="Alasan 3" 
+                            class="w-full h-44 object-cover rounded-xl"
+                        >
+                        <h4 class="font-serif-romantic text-lg font-bold text-[#f4c2c2]">03. BY, jangan laa sedih sedihh</h4>
+                        <p class="text-xs text-[#fff8f6]/85 leading-relaxed">
+                            Aku nyaa ikutt sedihh klo kamuu sedihhhh yeuuuu
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Kartu Alasan #04 (PEMUTAR VIDEO LOKAL MP4 SPESIAL) -->
+                <div onclick="toggleReasonCard(this)" class="reason-card maroon-card-inner rounded-2xl p-5 cursor-pointer hover:border-[#d4af37]/60 transition-all select-none">
+                    <div class="card-front flex items-center justify-between py-6 px-2">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">🎬</span>
+                            <div>
+                                <h3 class="font-serif-romantic text-lg font-bold text-[#f4c2c2]">I Love You #04 (Video)</h3>
+                                <p class="text-xs text-[#fff8f6]/65">Ketuk untuk memutar video...</p>
+                            </div>
+                        </div>
+                        <span class="text-xs px-3 py-1 rounded-full bg-gradient-to-r from-[#f4c2c2] to-[#d4af37] text-[#4a0404] font-semibold">Buka Video</span>
+                    </div>
+                    <div class="card-back hidden space-y-3 animate-window">
+                        <!-- 
+                          PANDUAN GANTI VIDEO DI GITHUB PAGES:
+                          1. Unggah file video MP4 kamu ke repository GitHub yang sama dengan index.html dan beri nama: video-kita.mp4
+                          2. Atau ubah tulisan "video-kita.mp4" pada atribut src="..." di bawah dengan nama file videomu.
+                          3. Musik latar akan otomatis terjeda saat video ini diputar, dan kembali menyala saat video dijeda/selesai.
+                        -->
+                        <div onclick="event.stopPropagation()" class="rounded-xl overflow-hidden bg-black/70 border border-[#d4af37]/35">
+                            <video 
+                                id="special-video"
+                                controls 
+                                playsinline 
+                                preload="metadata"
+                                src="video-kita.mp4"
+                                class="w-full h-44 object-cover"
+                            >
+                                Browser kamu tidak mendukung pemutar video.
+                            </video>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-serif-romantic text-lg font-bold text-[#f4c2c2]">04. 2nd Nihhh</h4>
+                            <span class="text-[11px] text-[#d4af37]/80">(Klik teks untuk tutup)</span>
+                        </div>
+                        <p class="text-xs text-[#fff8f6]/85 leading-relaxed">
+                           Ini udaa maluuu cuman yaa gimanaaa yaaa, yang penting maa nayaaaa!!
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // =====================================================================
+        // PANDUAN GANTI PASSWORD:
+        // Ubah angka "1402" di bawah ini menjadi sandi atau tanggal jadianmu!
+        // =====================================================================
+        const CORRECT_PASSWORD = "2704";
+
+        const loginScreen = document.getElementById('login-screen');
+        const mainApp = document.getElementById('main-app');
+        const passwordInput = document.getElementById('password-input');
+        const errorMsg = document.getElementById('error-msg');
+        
+        // Variabel Pemutar Musik & Video
+        const bgMusic = document.getElementById('bg-music');
+        const specialVideo = document.getElementById('special-video');
+        const musicWrapper = document.getElementById('music-control-wrapper');
+        const musicDisc = document.getElementById('music-disc');
+        const musicLabel = document.getElementById('music-label');
+        
+        let isMusicPlaying = false;
+        let wasMusicPlayingBeforeVideo = false;
+
+        // 1. Fungsi Membuka Kunci & Otomatis Memutar Musik
+        function handleUnlock(event) {
+            event.preventDefault();
+            const inputVal = passwordInput.value.trim();
+
+            if (inputVal === CORRECT_PASSWORD) {
+                errorMsg.classList.add('hidden');
+                loginScreen.classList.add('hidden');
+                
+                mainApp.classList.remove('hidden');
+                musicWrapper.classList.remove('hidden');
+
+                // Putar musik otomatis saat berhasil masuk
+                playMusic();
+            } else {
+                errorMsg.classList.remove('hidden');
+                loginScreen.classList.remove('animate-shake');
+                void loginScreen.offsetWidth;
+                loginScreen.classList.add('animate-shake');
+                passwordInput.focus();
+            }
+        }
+
+        // 2. Fungsi Mengunci Kembali Halaman
+        function lockApp() {
+            if (specialVideo && !specialVideo.paused) {
+                specialVideo.pause();
+            }
+            passwordInput.value = '';
+            errorMsg.classList.add('hidden');
+            mainApp.classList.add('hidden');
+            loginScreen.classList.remove('hidden');
+        }
+
+        // 3. Fungsi Kontrol Musik (Play / Pause)
+        function playMusic() {
+            bgMusic.volume = 0.6;
+            const playPromise = bgMusic.play();
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
+                    isMusicPlaying = true;
+                    musicDisc.classList.add('animate-spin-slow');
+                    musicLabel.textContent = "Jeda Lagu";
+                }).catch(() => {
+                    isMusicPlaying = false;
+                    musicDisc.classList.remove('animate-spin-slow');
+                    musicLabel.textContent = "Putar Lagu";
+                });
+            }
+        }
+
+        function pauseMusic() {
+            bgMusic.pause();
+            isMusicPlaying = false;
+            musicDisc.classList.remove('animate-spin-slow');
+            musicLabel.textContent = "Putar Lagu";
+        }
+
+        function toggleMusic() {
+            if (isMusicPlaying) {
+                pauseMusic();
+                wasMusicPlayingBeforeVideo = false;
+            } else {
+                playMusic();
+            }
+        }
+
+        // 4. Sinkronisasi Pintar Video & Musik Latar (Auto-Pause & Auto-Resume)
+        if (specialVideo) {
+            // Saat video diputar -> jeda lagu latar sementara
+            specialVideo.addEventListener('play', () => {
+                if (isMusicPlaying) {
+                    wasMusicPlayingBeforeVideo = true;
+                    pauseMusic();
+                }
+            });
+
+            // Saat video dijeda -> nyalakan kembali lagu latar jika sebelumnya menyala
+            specialVideo.addEventListener('pause', () => {
+                if (wasMusicPlayingBeforeVideo) {
+                    wasMusicPlayingBeforeVideo = false;
+                    playMusic();
+                }
+            });
+
+            // Saat video selesai -> nyalakan kembali lagu latar jika sebelumnya menyala
+            specialVideo.addEventListener('ended', () => {
+                if (wasMusicPlayingBeforeVideo) {
+                    wasMusicPlayingBeforeVideo = false;
+                    playMusic();
+                }
+            });
+        }
+
+        // 5. Fungsi Berpindah Antar Jendela (4 Tab)
+        function switchTab(tabName) {
+            // Hentikan video jika pengguna pindah dari tab 'alasan'
+            if (tabName !== 'alasan' && specialVideo && !specialVideo.paused) {
+                specialVideo.pause();
+            }
+
+            // Sembunyikan semua jendela
+            document.querySelectorAll('.app-window').forEach(win => {
+                win.classList.add('hidden');
+                win.classList.remove('animate-window');
+            });
+
+            // Reset gaya semua tombol navigasi
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-[#f4c2c2]', 'text-[#4a0404]', 'font-semibold', 'shadow-md');
+                btn.classList.add('maroon-card-inner', 'text-[#f4c2c2]', 'font-medium');
+            });
+
+            // Tampilkan jendela yang dipilih
+            const activeWindow = document.getElementById(`window-${tabName}`);
+            activeWindow.classList.remove('hidden');
+            void activeWindow.offsetWidth;
+            activeWindow.classList.add('animate-window');
+
+            // Aktifkan tombol tab yang dipilih
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.remove('maroon-card-inner', 'text-[#f4c2c2]', 'font-medium');
+            activeBtn.classList.add('bg-[#f4c2c2]', 'text-[#4a0404]', 'font-semibold', 'shadow-md');
+        }
+
+        // 6. Fungsi Buka/Tutup Kartu di Jendela "Alasan Sayang Kamu"
+        function toggleReasonCard(cardElement) {
+            const front = cardElement.querySelector('.card-front');
+            const back = cardElement.querySelector('.card-back');
+            const videoInside = cardElement.querySelector('video');
+            
+            if (back.classList.contains('hidden')) {
+                front.classList.add('hidden');
+                back.classList.remove('hidden');
+            } else {
+                // Jika kartu yang ditutup berisi video dan sedang diputar, jeda videonya
+                if (videoInside && !videoInside.paused) {
+                    videoInside.pause();
+                }
+                back.classList.add('hidden');
+                front.classList.remove('hidden');
+            }
+        }
+
+        // 7. Generator Partikel Hati & Kelopak Mawar Melayang di Latar Belakang
+        function createFloatingPetals() {
+            const container = document.getElementById('petals-container');
+            const symbols = ['♥', '🌹', '♡', '🌸', '❤'];
+            
+            setInterval(() => {
+                const petal = document.createElement('span');
+                petal.classList.add('floating-petal');
+                petal.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                
+                petal.style.left = Math.random() * 100 + 'vw';
+                petal.style.fontSize = (Math.random() * 16 + 12) + 'px';
+                petal.style.animationDuration = (Math.random() * 6 + 7) + 's';
+                
+                container.appendChild(petal);
+
+                setTimeout(() => {
+                    petal.remove();
+                }, 13000);
+            }, 850);
+        }
+
+        window.addEventListener('DOMContentLoaded', createFloatingPetals);
+
+        passwordInput.addEventListener('input', () => {
+            if (!errorMsg.classList.contains('hidden')) {
+                errorMsg.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
